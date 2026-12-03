@@ -140,3 +140,50 @@ footer{position:relative;z-index:2;padding:20px var(--gutr) 26px var(--gut);disp
 footer a{color:var(--ink-2);text-decoration:none}footer a:hover{color:var(--ink)}
 main.acct{justify-items:center}
 @media (max-width:900px){body[data-page=login] header .mark,body[data-page=signup] header .mark{visibility:hidden}}
+
+/* ---- the terms gate (sign-up): both documents read to the end before the box unlocks */
+.legalgate{border:1px solid rgba(255,255,255,.2);background:rgba(20,20,20,.55);padding:12px 12px 2px;margin:0 0 18px}
+.gtop{display:flex;justify-content:space-between;font:600 10px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:2px 2px 12px}
+.gtop span:last-child{color:var(--ink-3)}
+.legalgate.done .gtop span:last-child{color:var(--cyan)}
+.gdoc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:11px 12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.gdoc:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.05)}
+.gdoc>i{flex:none;width:18px;height:18px;border:1px solid rgba(255,255,255,.45);transform:rotate(45deg) scale(.72)}
+.gdoc>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gdoc b{font-weight:600;font-size:15px}
+.gdoc em{font:600 9.5px/1 var(--f-mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.gdoc .go{font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.gdoc.read>i{background:var(--cyan);border-color:var(--cyan)}
+.gdoc.read em{color:var(--cyan)}
+.gdoc.read .go{color:var(--ink-3)}
+.legalgate .check{margin:12px 2px 12px}
+.check.locked{opacity:.45;cursor:not-allowed}
+.check.locked input{cursor:not-allowed}
+.legalgate.need{border-color:var(--down);box-shadow:0 0 0 3px rgba(239,111,108,.15)}
+
+.reader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rsheet{max-width:760px;width:100%;height:min(86svh,860px);display:flex;flex-direction:column;padding:18px 22px 16px}
+.rsheet .tb{align-items:center;margin-bottom:12px}
+.rx{font:700 10px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);background:transparent;border:1px solid rgba(255,255,255,.3);padding:8px 10px;cursor:pointer}
+.rx:hover{color:var(--ink);border-color:var(--ink)}
+.ltabs{display:flex;gap:6px;margin:0 0 14px}
+.ltabs button{font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);background:transparent;border:1px solid rgba(255,255,255,.28);padding:10px 12px;cursor:pointer}
+.ltabs button[aria-selected=true]{color:#000;background:var(--ink);border-color:var(--ink)}
+.ltabs button.read:after{content:" ✓";color:var(--cyan)}
+.ltabs button[aria-selected=true].read:after{color:#000}
+.rsheet h1{font-size:24px;margin:0 0 10px}
+.rbar{height:2px;background:rgba(255,255,255,.12);margin:0 0 0}
+.rbar i{display:block;height:100%;width:0;background:var(--cyan);transition:width .1s linear}
+.rbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 24px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;color:var(--ink-2);font-size:15px;line-height:1.6;outline:none}
+.rbody h3{font:700 15px/1.3 var(--f-body);color:var(--ink);margin:22px 0 8px}
+.rbody p{margin:0 0 12px;max-width:72ch}
+.rbody ul{margin:6px 0 12px;padding-left:20px;max-width:70ch}
+.rbody li{margin:0 0 6px}
+.rbody b{color:var(--ink)}
+.rbody .ldate{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+.rbody .endmark{margin:26px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);font:600 10px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.rfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
+.rfoot span{font:600 10px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.rfoot span.ok{color:var(--cyan)}
+@media (max-width:560px){.rsheet{height:92svh;padding:14px 14px 12px}.rfoot .btn{width:100%}}
+body.noscroll{overflow:hidden}

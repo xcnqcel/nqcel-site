@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/acct.css?v=3">
+<link rel="stylesheet" href="/acct.css?v=4">
 </head>
 <body data-page="signup">
 <div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
@@ -31,7 +31,12 @@
     <span class="ref" id="refnote" hidden></span>
     <h1 id="h">Create your account</h1>
     <p class="sub">Takes a few seconds.</p>
-    <label class="check" id="termsl"><input type="checkbox" id="terms"><span>I'm 18 or older and I accept the <a href="/#legal" target="_blank" rel="noopener">Terms of Service and Privacy Policy</a>.</span></label>
+    <div class="legalgate" id="gate">
+      <div class="gtop"><span>Read before you sign up</span><span id="gcount">0 of 2 read</span></div>
+      <button type="button" class="gdoc" data-doc="terms"><i></i><span><b>Terms of Service</b><em id="st-terms">Not read yet</em></span><span class="go">Read</span></button>
+      <button type="button" class="gdoc" data-doc="privacy"><i></i><span><b>Privacy Policy</b><em id="st-privacy">Not read yet</em></span><span class="go">Read</span></button>
+      <label class="check locked" id="termsl"><input type="checkbox" id="terms" disabled><span>I'm 18 or older, I've read the Terms of Service and Privacy Policy, and I accept them.</span></label>
+    </div>
     <div id="gwrap" hidden><div id="gbtn"></div><div class="or">or with email</div></div>
     <form id="f" novalidate>
       <label class="f"><span>Name <i>optional</i></span><input type="text" id="name" autocomplete="name" maxlength="80"></label>
@@ -44,8 +49,18 @@
     <div class="links"><span>Have an account? <a href="/login/">Sign in</a></span></div>
   </section>
 </main>
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rd-title">
+  <div class="rsheet sheet">
+    <div class="tb"><span id="rd-step">Legal · 1 of 2</span><button type="button" class="rx" id="rd-x" aria-label="Close">Close</button></div>
+    <nav class="ltabs" aria-label="Legal pages"><button type="button" data-doc="terms">Terms of Service</button><button type="button" data-doc="privacy">Privacy Policy</button></nav>
+    <h1 id="rd-title">Terms of Service</h1>
+    <div class="rbar"><i id="rd-bar"></i></div>
+    <div class="rbody" id="rd-body" tabindex="0"><p class="loading">Loading</p></div>
+    <div class="rfoot"><span id="rd-hint">Scroll to the end to continue</span><button type="button" class="btn" id="rd-next" disabled>Next: Privacy Policy</button></div>
+  </div>
+</div>
 <footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
-<script src="/mb.js?v=3"></script>
-<script src="/acct.js?v=3"></script>
+<script src="/mb.js?v=4"></script>
+<script src="/acct.js?v=4"></script>
 </body>
 </html>

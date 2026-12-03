@@ -56,11 +56,11 @@
     };
     document.head.append(s);
   }
-  async function withGoogle(cred, terms) {
+  async function withGoogle(cred, terms, version) {
     const m = $('msg');
     if (!cred) { say(m, 'Google sign-in did not go through. Try again.', 'bad'); return; }
     say(m, 'Signing you in…');
-    const r = await MB.call('POST', '/v1/web/google', { credential: cred, terms: !!terms, termsVersion: TERMS, ref: MB.ref() });
+    const r = await MB.call('POST', '/v1/web/google', { credential: cred, terms: !!terms, termsVersion: version || TERMS, ref: MB.ref() });
     if (r.ok) { location.href = next(); return; }
     if (r.j.error === 'terms') { location.href = '/signup/?google=1'; return; }
     say(m, r.j.message || 'That did not go through. Try again.', 'bad');
@@ -93,27 +93,120 @@
     if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 16) s++;
     return Math.max(1, Math.min(4, s));
   }
+  // ---- the terms gate: the Terms of Service and the Privacy Policy (the home page's own text) read to the end, each, before the
+  // box that accepts them unlocks; Google's button waits for it too
+  const DOCS = { terms: { id: 'l-terms', title: 'Terms of Service' }, privacy: { id: 'l-privacy', title: 'Privacy Policy' } };
+  const G = { docs: null, version: TERMS, read: new Set(), cur: 'terms', back: null };
+  const isoOf = (t) => { const m = /effective\s+([A-Za-z]+ \d{1,2}, \d{4})/.exec(t || ''); const d = m ? new Date(m[1]) : null; return d && !isNaN(d) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''; };
+  async function loadLegal() {
+    if (G.docs) return G.docs;
+    const html = await fetch('/', { cache: 'no-cache' }).then((r) => r.text());
+    const doc = new DOMParser().parseFromString(html, 'text/html'), out = {};
+    for (const [k, d] of Object.entries(DOCS)) {
+      const src = doc.getElementById(d.id); if (!src) throw new Error('missing ' + k);
+      const box = document.createElement('div');
+      for (const n of src.childNodes) box.append(document.importNode(n, true));
+      box.querySelectorAll('script,style,iframe,object,embed,form,input,button').forEach((x) => x.remove());
+      box.querySelectorAll('*').forEach((x) => { for (const a of [...x.attributes]) if (/^on/i.test(a.name) || a.name === 'id' || a.name === 'style') x.removeAttribute(a.name); });
+      box.querySelectorAll('a[href]').forEach((a) => { if (!/^(https?:|mailto:|\/|#)/i.test(a.getAttribute('href'))) a.removeAttribute('href'); a.target = '_blank'; a.rel = 'noopener'; });
+      box.append(el('p', { class: 'endmark' }, `End of the ${d.title}`));
+      out[k] = { node: box, date: isoOf((src.querySelector('.ldate') || {}).textContent) };
+    }
+    G.docs = out;
+    G.version = `read T${out.terms.date || '?'} P${out.privacy.date || '?'}`.slice(0, 32);
+    try { for (const k of JSON.parse(sessionStorage.getItem('mb-read:' + G.version) || '[]')) if (DOCS[k]) G.read.add(k); } catch {}
+    gateUi();
+    return out;
+  }
+  const allRead = () => G.read.has('terms') && G.read.has('privacy');
+  function gateUi() {
+    for (const k of Object.keys(DOCS)) {
+      const r = G.read.has(k);
+      document.querySelector(`.gdoc[data-doc="${k}"]`).classList.toggle('read', r);
+      $('st-' + k).textContent = r ? 'Read to the end' : 'Not read yet';
+      document.querySelector(`.gdoc[data-doc="${k}"] .go`).textContent = r ? 'Read again' : 'Read';
+      document.querySelector(`.ltabs button[data-doc="${k}"]`).classList.toggle('read', r);
+    }
+    $('gcount').textContent = `${G.read.size} of 2 read`;
+    const ok = allRead();
+    $('gate').classList.toggle('done', ok);
+    $('terms').disabled = !ok; $('termsl').classList.toggle('locked', !ok);
+    if (!ok) $('terms').checked = false;
+  }
+  function markRead(k) {
+    if (G.read.has(k)) return;
+    G.read.add(k);
+    try { sessionStorage.setItem('mb-read:' + G.version, JSON.stringify([...G.read])); } catch {}
+    gateUi();
+    if (allRead()) { $('gate').classList.remove('need'); const m = $('msg'); if (m && /Read the Terms/.test(m.textContent)) say(m, ''); }
+  }
+  function progress() {
+    const b = $('rd-body'), room = b.scrollHeight - b.clientHeight;
+    const pct = room <= 4 ? 1 : Math.min(1, b.scrollTop / room);
+    $('rd-bar').style.width = `${Math.round(pct * 100)}%`;
+    if (room <= 4 || b.scrollTop + b.clientHeight >= b.scrollHeight - 6) markRead(G.cur);
+    const done = G.read.has(G.cur), other = G.cur === 'terms' ? 'privacy' : 'terms';
+    $('rd-hint').textContent = done ? `${DOCS[G.cur].title}: read` : `Scroll to the end to continue · ${Math.round(pct * 100)}%`;
+    $('rd-hint').className = done ? 'ok' : '';
+    $('rd-next').disabled = !done;
+    $('rd-next').textContent = !G.read.has(other) ? `Next: ${DOCS[other].title}` : 'Done';
+  }
+  function show(k) {
+    G.cur = k;
+    for (const b of document.querySelectorAll('.ltabs button')) b.setAttribute('aria-selected', String(b.dataset.doc === k));
+    $('rd-title').textContent = DOCS[k].title;
+    $('rd-step').textContent = `Legal · ${k === 'terms' ? 1 : 2} of 2`;
+    $('rd-body').replaceChildren(G.docs[k].node);
+    $('rd-body').scrollTop = 0;
+    requestAnimationFrame(progress);
+    $('rd-body').focus({ preventScroll: true });
+  }
+  async function openReader(k) {
+    G.back = document.activeElement;
+    $('reader').hidden = false; document.body.classList.add('noscroll');
+    try { await loadLegal(); } catch { $('rd-body').replaceChildren(el('p', null, "The terms didn't load. Check your connection and try again, or read them at ", el('a', { href: '/#legal', target: '_blank', rel: 'noopener' }, 'nqcel.com'), '.')); return; }
+    show(k || (!G.read.has('terms') ? 'terms' : !G.read.has('privacy') ? 'privacy' : 'terms'));
+  }
+  function closeReader() { $('reader').hidden = true; document.body.classList.remove('noscroll'); if (G.back && G.back.focus) G.back.focus(); }
+  function gate() {
+    $('rd-body').addEventListener('scroll', progress, { passive: true });
+    addEventListener('resize', () => { if (!$('reader').hidden) progress(); });
+    for (const b of document.querySelectorAll('.gdoc')) b.addEventListener('click', () => openReader(b.dataset.doc));
+    for (const b of document.querySelectorAll('.ltabs button')) b.addEventListener('click', () => show(b.dataset.doc));
+    $('rd-next').addEventListener('click', () => { const other = G.cur === 'terms' ? 'privacy' : 'terms'; if (!G.read.has(other)) show(other); else { closeReader(); if (allRead()) $('terms').focus(); } });
+    $('rd-x').addEventListener('click', closeReader);
+    $('reader').addEventListener('click', (e) => { if (e.target === $('reader')) closeReader(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('reader').hidden) closeReader(); });
+    $('termsl').addEventListener('click', (e) => { if (!allRead()) { e.preventDefault(); openReader(); } });
+    loadLegal().catch(() => {});
+  }
+
   async function signup() {
+    gate();
     $('pw').addEventListener('input', () => { const n = strength($('pw').value); $('meter').dataset.s = String(n); $('pwhint').textContent = !$('pw').value ? '8 or more' : $('pw').value.length < 8 ? `${8 - $('pw').value.length} more` : ['', 'okay', 'good', 'strong', 'very strong'][n]; });
     $('terms').addEventListener('change', () => $('termsl').classList.remove('need'));
-    const needTerms = (m, text) => { $('termsl').classList.add('need'); say(m, text, 'bad'); $('terms').focus(); };
+    const needTerms = (m, text) => {
+      if (!allRead()) { $('gate').classList.add('need'); say(m, 'Read the Terms of Service and the Privacy Policy to the end first.', 'bad'); openReader(); return; }
+      $('termsl').classList.add('need'); say(m, text, 'bad'); $('terms').focus();
+    };
+    $('terms').addEventListener('change', () => $('gate').classList.remove('need'));
     await MB.ready;
     if (MB.me) { location.replace(next()); return; }
     const ref = MB.ref();
     if (ref) { $('refnote').textContent = `Invited by ${ref.code}`; $('refnote').hidden = false; }
-    if (new URLSearchParams(location.search).get('google')) say($('msg'), "You're new here: tick the box above, then continue with Google again.");
+    if (new URLSearchParams(location.search).get('google')) say($('msg'), "You're new here: read the Terms and the Privacy Policy above, tick the box, then continue with Google again.");
     google((cred) => {
-      if (!$('terms').checked) { needTerms($('msg'), 'Tick the box to accept the terms first, then continue with Google.'); return; }
-      withGoogle(cred, true);
+      if (!allRead() || !$('terms').checked) { needTerms($('msg'), 'Tick the box to accept the terms first, then continue with Google.'); return; }
+      withGoogle(cred, true, G.version);
     });
     $('f').addEventListener('submit', async (e) => {
       e.preventDefault();
       const m = $('msg'), email = $('email').value.trim(), pw = $('pw').value;
-      if (!$('terms').checked) { needTerms(m, 'Tick the box to accept the terms first.'); return; }
+      if (!allRead() || !$('terms').checked) { needTerms(m, 'Tick the box to accept the terms first.'); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say(m, 'Type the email address you want to use.', 'bad'); $('email').focus(); return; }
       if (pw.length < 8) { say(m, 'Use at least 8 characters for the password.', 'bad'); $('pw').focus(); return; }
       busy($('go'), true, 'Creating'); say(m, '');
-      const r = await MB.call('POST', '/v1/web/signup', { email, password: pw, name: $('name').value.trim(), terms: true, termsVersion: TERMS, ref: MB.ref(), hp: $('hp').value });
+      const r = await MB.call('POST', '/v1/web/signup', { email, password: pw, name: $('name').value.trim(), terms: true, termsVersion: G.version, ref: MB.ref(), hp: $('hp').value });
       if (r.ok) { location.href = next(); return; }
       busy($('go'), false);
       if (r.ok) { location.href = next(); return; }
