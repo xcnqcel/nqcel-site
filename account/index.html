@@ -5,47 +5,49 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Your account · Market Bandit</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/acct.css">
 </head>
 <body data-page="account">
-<header class="top">
-  <a class="mark" href="/"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
-  <nav><a class="plain" href="/">Home</a><button class="btn ghost" type="button" id="out" hidden>Sign out</button></nav>
+<div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
+<header>
+  <a class="mark" href="/" aria-label="Market Bandit home"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
+  <a class="btn ghost hide-s" href="/">Home</a><button class="btn ghost" type="button" id="out" hidden>Sign out</button>
 </header>
-<main>
+<main class="acct">
   <div class="grid" id="acct" hidden>
-    <section class="card full">
+    <section class="sheet full">
+      <div class="tb"><span>Account</span><span id="tbplan"></span></div>
       <div class="who"><div><h1 id="hello">Your account</h1><div class="u" id="uline"></div></div><span class="badge off" id="planb"></span></div>
     </section>
-    <section class="card">
-      <h2>Market Bandit</h2>
+    <section class="sheet" style="--d:.06s">
+      <div class="tb"><span>Market Bandit</span><span id="tbapp"></span></div>
       <div id="app"></div>
     </section>
-    <section class="card">
-      <h2 id="pwh">Password</h2>
+    <section class="sheet" style="--d:.12s">
+      <div class="tb"><span id="pwh">Password</span><span>Security</span></div>
       <p class="small" id="pwnote"></p>
       <form id="pwf" novalidate>
-        <label id="oldl"><span>Current password</span><input type="password" id="old" autocomplete="current-password" maxlength="200"></label>
-        <label><span>New password (8 or more)</span><input type="password" id="new" autocomplete="new-password" minlength="8" maxlength="200"></label>
+        <label class="f" id="oldl"><span>Current password</span><div class="in"><input type="password" id="old" autocomplete="current-password" maxlength="200"><button type="button" class="eye" data-eye="old" aria-label="Show the password">Show</button></div></label>
+        <label class="f"><span>New password <i>8 or more</i></span><div class="in"><input type="password" id="new" autocomplete="new-password" minlength="8" maxlength="200"><button type="button" class="eye" data-eye="new" aria-label="Show the password">Show</button></div></label>
         <button class="btn" type="submit" id="pwgo">Save password</button>
         <p class="msg" id="pwmsg" role="status"></p>
       </form>
     </section>
-    <section class="card full" id="aff" hidden>
-      <h2>Your affiliate link</h2>
-      <div class="code" id="afflink"></div>
-      <div class="row" style="margin:0 0 16px"><button class="btn" type="button" id="affcopy">Copy link</button><span class="small" id="affpct"></span></div>
+    <section class="sheet full" id="aff" hidden style="--d:.18s">
+      <div class="tb"><span>Affiliate</span><span><b id="affpct"></b></span></div>
+      <div class="code"><span id="afflink"></span><button class="btn" type="button" id="affcopy">Copy link</button></div>
       <div class="stats" id="affstats"></div>
-      <p class="small">Anyone who opens your link and makes an account within 30 days counts for you. Earnings are paid out by NQCEL LLC.</p>
+      <p class="note">Anyone who opens your link and makes an account within 30 days counts for you. Earnings are paid out by NQCEL LLC.</p>
     </section>
   </div>
-  <section class="card" id="wait"><p class="sub" id="waitmsg">Loading your account…</p></section>
+  <section class="sheet" id="wait"><p class="loading" id="waitmsg">Loading your account</p></section>
 </main>
-<footer>Market Bandit by NQCEL LLC · <a href="/">nqcel.com</a> · <a href="/#legal">Terms and privacy</a></footer>
+<footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
 <script src="/mb.js"></script>
 <script src="/acct.js"></script>
 </body>

@@ -5,26 +5,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sign in · Market Bandit</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/acct.css">
 </head>
 <body data-page="login">
-<header class="top">
-  <a class="mark" href="/"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
-  <nav><a class="plain" href="/#pricing">Pricing</a><a class="btn ghost" href="/signup/">Create account</a></nav>
+<div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
+<header>
+  <a class="mark" href="/" aria-label="Market Bandit home"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
+  <a class="btn ghost hide-s" href="/#pricing">Pricing</a><a class="btn" href="/signup/">Create account</a>
 </header>
 <main>
-  <section class="card">
-    <div class="tb"><span>Account</span><span>Sign in</span></div>
-    <h1>Sign in</h1>
-    <p class="sub">One account for nqcel.com and the Market Bandit app.</p>
+  <section class="pitch">
+    <div class="brand"><img src="/logo.png" width="1600" height="479" alt=""><span>by NQCEL LLC</span></div>
+    <h2>Welcome back.</h2>
+    <p><strong>One account for nqcel.com and the Market Bandit app.</strong> Sign in to see your access, manage billing, and follow your affiliate link.</p>
+    <ul class="ticks"><li><b>Same sign-in</b> on the website and in the app</li><li>Your plan, its end date and your computers</li><li>Your affiliate link and what it has earned</li></ul>
+  </section>
+  <section class="sheet" aria-labelledby="h">
+    <div class="tb"><span>Account</span><span><b>Sign in</b></span></div>
+    <nav class="seg" aria-label="Account"><a href="/login/" aria-current="page">Sign in</a><a href="/signup/">Create account</a></nav>
+    <h1 id="h">Sign in</h1>
+    <p class="sub">Use your email or user name and your password.</p>
     <div id="gwrap" hidden><div id="gbtn"></div><div class="or">or</div></div>
     <form id="f" novalidate>
-      <label><span>Email or user name</span><input type="text" id="login" autocomplete="username" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
-      <label><span>Password</span><input type="password" id="pw" autocomplete="current-password" required maxlength="200"></label>
+      <label class="f"><span>Email or user name</span><input type="text" id="login" autocomplete="username" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
+      <label class="f"><span>Password</span><div class="in"><input type="password" id="pw" autocomplete="current-password" required maxlength="200"><button type="button" class="eye" data-eye="pw" aria-label="Show the password">Show</button></div></label>
       <button class="btn wide" type="submit" id="go">Sign in</button>
       <p class="msg" id="msg" role="status"></p>
     </form>
@@ -34,7 +43,7 @@
     </div>
   </section>
 </main>
-<footer>Market Bandit by NQCEL LLC · <a href="/">nqcel.com</a> · <a href="/#legal">Terms and privacy</a></footer>
+<footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
 <script src="/mb.js"></script>
 <script src="/acct.js"></script>
 </body>

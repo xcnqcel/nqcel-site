@@ -15,6 +15,32 @@
     return e;
   };
 
+  // ---- the scene's stars (drawn once, again on resize)
+  (function stars() {
+    const c = $('stars'); if (!c) return;
+    const draw = () => {
+      const r = Math.min(2, window.devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
+      c.width = w * r; c.height = h * r;
+      const g = c.getContext('2d'); g.scale(r, r);
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0, n = Math.round(w * h / 5200); i < n; i++) {
+        const y = rnd() * h * .72, a = .15 + rnd() * .55;
+        g.fillStyle = rnd() < .06 ? `rgba(0,199,253,${a})` : `rgba(255,255,255,${a})`;
+        g.fillRect(rnd() * w, y, rnd() < .1 ? 1.6 : 1, rnd() < .1 ? 1.6 : 1);
+      }
+    };
+    draw(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+  })();
+  for (const b of document.querySelectorAll('[data-eye]')) b.addEventListener('click', () => {
+    const i = $(b.dataset.eye), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password');
+  });
+  const busy = (btn, on, label) => {
+    if (!btn) return;
+    if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.replaceChildren(Object.assign(document.createElement('i'), { className: 'spin' }), document.createTextNode(label || btn.textContent)); }
+    else { btn.disabled = false; btn.textContent = btn.dataset.label || btn.textContent; }
+  };
+
   // ---- Sign in with Google (Google's own button; the server checks what it gives)
   function google(onCred) {
     const id = MB.config && MB.config.google;
@@ -49,34 +75,47 @@
       e.preventDefault();
       const login = $('login').value.trim(), pw = $('pw').value, m = $('msg');
       if (!login || !pw) { say(m, 'Type your email (or user name) and password.', 'bad'); return; }
-      $('go').disabled = true; say(m, 'Signing in…');
+      busy($('go'), true, 'Signing in'); say(m, '');
       const r = await MB.call('POST', '/v1/web/login', { login, password: pw });
-      $('go').disabled = false;
+      if (r.ok) { location.href = next(); return; }
+      busy($('go'), false);
       if (r.ok) { location.href = next(); return; }
       say(m, r.j.message || 'That did not go through. Try again.', 'bad');
     });
   }
 
   // ---- sign up
+  function strength(pw) {
+    if (!pw) return 0;
+    let s = pw.length >= 8 ? 1 : 0;
+    if (pw.length >= 12) s++;
+    if (/[a-z]/.test(pw) && /[A-Z0-9]/.test(pw)) s++;
+    if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 16) s++;
+    return Math.max(1, Math.min(4, s));
+  }
   async function signup() {
+    $('pw').addEventListener('input', () => { const n = strength($('pw').value); $('meter').dataset.s = String(n); $('pwhint').textContent = !$('pw').value ? '8 or more' : $('pw').value.length < 8 ? `${8 - $('pw').value.length} more` : ['', 'okay', 'good', 'strong', 'very strong'][n]; });
+    $('terms').addEventListener('change', () => $('termsl').classList.remove('need'));
+    const needTerms = (m, text) => { $('termsl').classList.add('need'); say(m, text, 'bad'); $('terms').focus(); };
     await MB.ready;
     if (MB.me) { location.replace(next()); return; }
     const ref = MB.ref();
     if (ref) { $('refnote').textContent = `Invited by ${ref.code}`; $('refnote').hidden = false; }
     if (new URLSearchParams(location.search).get('google')) say($('msg'), "You're new here: tick the box above, then continue with Google again.");
     google((cred) => {
-      if (!$('terms').checked) { say($('msg'), 'Tick the box to accept the terms first, then continue with Google.', 'bad'); $('terms').focus(); return; }
+      if (!$('terms').checked) { needTerms($('msg'), 'Tick the box to accept the terms first, then continue with Google.'); return; }
       withGoogle(cred, true);
     });
     $('f').addEventListener('submit', async (e) => {
       e.preventDefault();
       const m = $('msg'), email = $('email').value.trim(), pw = $('pw').value;
-      if (!$('terms').checked) { say(m, 'Tick the box to accept the terms first.', 'bad'); $('terms').focus(); return; }
+      if (!$('terms').checked) { needTerms(m, 'Tick the box to accept the terms first.'); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say(m, 'Type the email address you want to use.', 'bad'); $('email').focus(); return; }
       if (pw.length < 8) { say(m, 'Use at least 8 characters for the password.', 'bad'); $('pw').focus(); return; }
-      $('go').disabled = true; say(m, 'Making your account…');
+      busy($('go'), true, 'Creating'); say(m, '');
       const r = await MB.call('POST', '/v1/web/signup', { email, password: pw, name: $('name').value.trim(), terms: true, termsVersion: TERMS, ref: MB.ref(), hp: $('hp').value });
-      $('go').disabled = false;
+      if (r.ok) { location.href = next(); return; }
+      busy($('go'), false);
       if (r.ok) { location.href = next(); return; }
       say(m, r.j.message || 'That did not go through. Try again.', 'bad');
     });
@@ -84,10 +123,10 @@
 
   // ---- the account page
   async function buy(btn, m) {
-    if (btn) btn.disabled = true; say(m, 'Opening checkout…');
+    busy(btn, true, 'Opening checkout'); say(m, '');
     const r = await MB.call('POST', '/v1/web/checkout', {});
     if (r.ok && r.j.url && /^https:\/\/checkout\.stripe\.com\//.test(r.j.url)) { location.href = r.j.url; return; }
-    if (btn) btn.disabled = false; say(m, r.j.message || 'Checkout did not open. Try again in a moment.', r.status === 503 ? '' : 'bad');
+    busy(btn, false); say(m, r.j.message || 'Checkout did not open. Try again in a moment.', r.status === 503 ? '' : 'bad');
   }
   async function billing(btn, m) {
     btn.disabled = true;
@@ -101,6 +140,8 @@
     $('uline').textContent = `User name ${u.username}${u.email ? ` · ${u.email}` : ''}${u.google ? ' · Google' : ''}`;
     $('planb').textContent = a.app ? d.planName : a.expired ? 'Access ended' : 'No Market Bandit yet';
     $('planb').className = `badge ${a.app ? 'on' : a.expired ? 'end' : 'off'}`;
+    $('tbplan').textContent = u.google ? 'Signed in with Google' : 'Signed in';
+    $('tbapp').textContent = a.app ? 'Active' : a.expired ? 'Ended' : 'Not yet';
     // Market Bandit
     const box = $('app'); box.replaceChildren();
     const m = el('p', { class: 'msg', role: 'status' });
@@ -131,9 +172,9 @@
     const f = d.affiliate; $('aff').hidden = !f;
     if (f) {
       $('afflink').textContent = f.link;
-      $('affpct').textContent = `You earn ${f.pct}% of what your sign-ups pay.`;
-      const st = (label, v) => el('div', { class: 'stat' }, el('b', null, v), el('span', null, label));
-      $('affstats').replaceChildren(st('Clicks', String(f.clicks)), st('Sign-ups', String(f.signups)), st('Customers', String(f.customers)), st('Earned', money(f.earned)), st('Owed to you', money(f.owed)), st('Your cut', `${f.pct}%`));
+      $('affpct').textContent = `${f.pct}% of what your sign-ups pay`;
+      const st = (label, v, hi) => el('div', { class: `stat${hi ? ' hi' : ''}` }, el('b', null, v), el('span', null, label));
+      $('affstats').replaceChildren(st('Clicks', String(f.clicks)), st('Sign-ups', String(f.signups)), st('Customers', String(f.customers)), st('Earned', money(f.earned)), st('Owed to you', money(f.owed), true), st('Your cut', `${f.pct}%`));
     }
     $('wait').hidden = true; $('acct').hidden = false; $('out').hidden = false;
   }
@@ -155,9 +196,9 @@
       e.preventDefault();
       const m = $('pwmsg'), nw = $('new').value;
       if (nw.length < 8) { say(m, 'Use at least 8 characters.', 'bad'); return; }
-      $('pwgo').disabled = true;
+      busy($('pwgo'), true, 'Saving');
       const r = await MB.call('POST', '/v1/web/password', { old: $('old').value, new: nw });
-      $('pwgo').disabled = false;
+      busy($('pwgo'), false);
       if (r.ok) { $('old').value = ''; $('new').value = ''; render(r.j); say(m, 'Saved. Use it to sign in to the app.', 'ok'); } else say(m, r.j.message || 'That did not go through.', 'bad');
     });
   }

@@ -5,29 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Create your account · Market Bandit</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/acct.css">
 </head>
 <body data-page="signup">
-<header class="top">
-  <a class="mark" href="/"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
-  <nav><a class="plain" href="/#pricing">Pricing</a><a class="btn ghost" href="/login/">Sign in</a></nav>
+<div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
+<header>
+  <a class="mark" href="/" aria-label="Market Bandit home"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
+  <a class="btn ghost hide-s" href="/#pricing">Pricing</a><a class="btn" href="/login/">Sign in</a>
 </header>
 <main>
-  <section class="card">
-    <div class="tb"><span>Account</span><span>Sign up</span></div>
+  <section class="pitch">
+    <div class="brand"><img src="/logo.png" width="1600" height="479" alt=""><span>by NQCEL LLC</span></div>
+    <h2>Get your account ready.</h2>
+    <p><strong>Free to make.</strong> Buy Market Bandit from your account page when checkout opens; the same email and password sign you in to the app.</p>
+    <ul class="ticks"><li><b>Every concept included</b>: $10 a month at release</li><li>Connects to <b>Rithmic</b>, plus Tradovate and NinjaTrader through the bridge</li><li>One sign-in for the website and the app</li></ul>
+  </section>
+  <section class="sheet" aria-labelledby="h">
+    <div class="tb"><span>Account</span><span><b>Create</b></span></div>
+    <nav class="seg" aria-label="Account"><a href="/login/">Sign in</a><a href="/signup/" aria-current="page">Create account</a></nav>
     <span class="ref" id="refnote" hidden></span>
-    <h1>Create your account</h1>
-    <p class="sub">Free to make. You'll buy Market Bandit from your account page when checkout opens, and the same email and password sign you in to the app.</p>
-    <label class="check"><input type="checkbox" id="terms"><span>I'm 18 or older and I accept the <a href="/#legal" target="_blank" rel="noopener">Terms of Service and Privacy Policy</a>.</span></label>
+    <h1 id="h">Create your account</h1>
+    <p class="sub">Takes a few seconds.</p>
+    <label class="check" id="termsl"><input type="checkbox" id="terms"><span>I'm 18 or older and I accept the <a href="/#legal" target="_blank" rel="noopener">Terms of Service and Privacy Policy</a>.</span></label>
     <div id="gwrap" hidden><div id="gbtn"></div><div class="or">or with email</div></div>
     <form id="f" novalidate>
-      <label><span>Name (optional)</span><input type="text" id="name" autocomplete="name" maxlength="80"></label>
-      <label><span>Email</span><input type="email" id="email" autocomplete="email" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
-      <label><span>Password (8 characters or more)</span><input type="password" id="pw" autocomplete="new-password" required minlength="8" maxlength="200"></label>
+      <label class="f"><span>Name <i>optional</i></span><input type="text" id="name" autocomplete="name" maxlength="80"></label>
+      <label class="f"><span>Email</span><input type="email" id="email" autocomplete="email" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
+      <label class="f"><span>Password <i id="pwhint">8 or more</i></span><div class="in"><input type="password" id="pw" autocomplete="new-password" required minlength="8" maxlength="200"><button type="button" class="eye" data-eye="pw" aria-label="Show the password">Show</button></div><div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div></label>
       <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn wide" type="submit" id="go">Create account</button>
       <p class="msg" id="msg" role="status"></p>
@@ -35,7 +44,7 @@
     <div class="links"><span>Have an account? <a href="/login/">Sign in</a></span></div>
   </section>
 </main>
-<footer>Market Bandit by NQCEL LLC · <a href="/">nqcel.com</a> · <a href="/#legal">Terms and privacy</a></footer>
+<footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
 <script src="/mb.js"></script>
 <script src="/acct.js"></script>
 </body>
