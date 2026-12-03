@@ -189,7 +189,7 @@ main.acct{justify-items:center}
 body.noscroll{overflow:hidden}
 
 /* ---- sign in / create account on one page: the card keeps its place, the form swaps in place */
-main.auth{align-items:start;padding-top:clamp(24px,8vh,96px)}
+main.auth{align-items:start;align-content:start;padding-top:clamp(24px,8vh,96px)}
 main.auth .pitches{padding-top:clamp(0px,4vh,48px)}
 @media (max-width:900px){main.auth{padding-top:12px}main.auth .pitches{padding-top:0}}
 .pane.enter{animation:pane .26s ease-out both}
