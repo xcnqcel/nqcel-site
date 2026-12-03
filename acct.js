@@ -41,47 +41,62 @@
     else { btn.disabled = false; btn.textContent = btn.dataset.label || btn.textContent; }
   };
 
-  // ---- Sign in with Google (Google's own button; the server checks what it gives)
+  // ---- sign in and create account: one page, the two forms swapped in place (no reload, no jump)
+  let MODE = page === 'signup' ? 'signup' : 'login';
+  const msgOf = () => $(MODE === 'signup' ? 'msg' : 'lmsg');
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function switchTo(mode, push) {
+    if (mode === MODE || (mode !== 'login' && mode !== 'signup')) return;
+    const sheet = $('authsheet'), h0 = sheet.getBoundingClientRect().height;
+    MODE = mode; document.body.dataset.page = mode;
+    for (const x of document.querySelectorAll('.pane, .pitch')) x.hidden = x.dataset.for !== mode;
+    for (const a of document.querySelectorAll('.seg a')) { if (a.dataset.mode === mode) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    $('tbmode').textContent = mode === 'signup' ? 'Create' : 'Sign in';
+    const sw = $('hdrswap'), other = mode === 'signup' ? 'login' : 'signup';
+    sw.dataset.mode = other; sw.href = `/${other}/`; sw.textContent = other === 'signup' ? 'Create account' : 'Sign in';
+    document.title = `${mode === 'signup' ? 'Create your account' : 'Sign in'} · Market Bandit`;
+    sheet.setAttribute('aria-labelledby', `h-${mode}`);
+    if (push) history.pushState({ mode }, '', `/${mode}/${location.search}`);
+    // the card grows or shrinks to its new form smoothly; the new form fades in
+    const pane = document.querySelector(`.pane[data-for="${mode}"]`), pitch = document.querySelector(`.pitch[data-for="${mode}"]`);
+    if (!REDUCED) {
+      for (const x of [pane, pitch]) { x.classList.remove('enter'); void x.offsetWidth; x.classList.add('enter'); }
+      const h1 = sheet.getBoundingClientRect().height;
+      if (Math.abs(h1 - h0) > 1) {
+        sheet.style.height = `${h0}px`; sheet.style.overflow = 'hidden'; void sheet.offsetHeight;
+        sheet.style.transition = 'height .32s cubic-bezier(.2,.8,.2,1)'; sheet.style.height = `${h1}px`;
+        const done = () => { sheet.style.height = ''; sheet.style.overflow = ''; sheet.style.transition = ''; sheet.removeEventListener('transitionend', done); };
+        sheet.addEventListener('transitionend', done); setTimeout(done, 450);
+      }
+    }
+    const first = pane.querySelector(mode === 'signup' ? '.gdoc' : '#login');
+    if (push && first && matchMedia('(pointer: fine)').matches) first.focus({ preventScroll: true });
+  }
+
+  // ---- Sign in with Google (Google's own button, in both forms; the server checks what it gives)
   function google(onCred) {
     const id = MB.config && MB.config.google;
-    if (!id || !$('gbtn')) return;
+    if (!id) { $('lgwrap').hidden = true; $('gwrap').hidden = true; return; }
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
     s.onload = () => {
       try {
         window.google.accounts.id.initialize({ client_id: id, callback: (r) => onCred(r && r.credential), ux_mode: 'popup', auto_select: false, itp_support: true });
-        window.google.accounts.id.renderButton($('gbtn'), { theme: 'filled_black', size: 'large', shape: 'rectangular', text: page === 'signup' ? 'signup_with' : 'signin_with', width: 320, logo_alignment: 'left' });
-        $('gwrap').hidden = false;
+        const o = { theme: 'filled_black', size: 'large', shape: 'rectangular', width: 320, logo_alignment: 'left' };
+        window.google.accounts.id.renderButton($('lgbtn'), { ...o, text: 'signin_with' });
+        window.google.accounts.id.renderButton($('gbtn'), { ...o, text: 'signup_with' });
       } catch {}
     };
     document.head.append(s);
   }
   async function withGoogle(cred, terms, version) {
-    const m = $('msg');
+    const m = msgOf();
     if (!cred) { say(m, 'Google sign-in did not go through. Try again.', 'bad'); return; }
     say(m, 'Signing you in…');
     const r = await MB.call('POST', '/v1/web/google', { credential: cred, terms: !!terms, termsVersion: version || TERMS, ref: MB.ref() });
     if (r.ok) { location.href = next(); return; }
-    if (r.j.error === 'terms') { location.href = '/signup/?google=1'; return; }
+    if (r.j.error === 'terms') { say(m, ''); switchTo('signup', true); say($('msg'), "You're new here: read the Terms and the Privacy Policy above, tick the box, then continue with Google again."); return; }
     say(m, r.j.message || 'That did not go through. Try again.', 'bad');
-  }
-
-  // ---- sign in
-  async function login() {
-    await MB.ready;
-    if (MB.me) { location.replace(next()); return; }
-    google((cred) => withGoogle(cred, false));
-    $('f').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const login = $('login').value.trim(), pw = $('pw').value, m = $('msg');
-      if (!login || !pw) { say(m, 'Type your email (or user name) and password.', 'bad'); return; }
-      busy($('go'), true, 'Signing in'); say(m, '');
-      const r = await MB.call('POST', '/v1/web/login', { login, password: pw });
-      if (r.ok) { location.href = next(); return; }
-      busy($('go'), false);
-      if (r.ok) { location.href = next(); return; }
-      say(m, r.j.message || 'That did not go through. Try again.', 'bad');
-    });
   }
 
   // ---- sign up
@@ -181,24 +196,38 @@
     loadLegal().catch(() => {});
   }
 
-  async function signup() {
+  async function auth() {
     gate();
+    for (const a of document.querySelectorAll('a[data-mode]')) a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); switchTo(a.dataset.mode, true); });
+    addEventListener('popstate', () => switchTo(/\/signup\/?$/.test(location.pathname) ? 'signup' : 'login', false));
     $('pw').addEventListener('input', () => { const n = strength($('pw').value); $('meter').dataset.s = String(n); $('pwhint').textContent = !$('pw').value ? '8 or more' : $('pw').value.length < 8 ? `${8 - $('pw').value.length} more` : ['', 'okay', 'good', 'strong', 'very strong'][n]; });
-    $('terms').addEventListener('change', () => $('termsl').classList.remove('need'));
+    $('terms').addEventListener('change', () => { $('termsl').classList.remove('need'); $('gate').classList.remove('need'); });
     const needTerms = (m, text) => {
       if (!allRead()) { $('gate').classList.add('need'); say(m, 'Read the Terms of Service and the Privacy Policy to the end first.', 'bad'); openReader(); return; }
       $('termsl').classList.add('need'); say(m, text, 'bad'); $('terms').focus();
     };
-    $('terms').addEventListener('change', () => $('gate').classList.remove('need'));
     await MB.ready;
     if (MB.me) { location.replace(next()); return; }
     const ref = MB.ref();
     if (ref) { $('refnote').textContent = `Invited by ${ref.code}`; $('refnote').hidden = false; }
     if (new URLSearchParams(location.search).get('google')) say($('msg'), "You're new here: read the Terms and the Privacy Policy above, tick the box, then continue with Google again.");
     google((cred) => {
+      if (MODE !== 'signup') { withGoogle(cred, false); return; }
       if (!allRead() || !$('terms').checked) { needTerms($('msg'), 'Tick the box to accept the terms first, then continue with Google.'); return; }
       withGoogle(cred, true, G.version);
     });
+    // sign in
+    $('lf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const login = $('login').value.trim(), pw = $('lpw').value, m = $('lmsg');
+      if (!login || !pw) { say(m, 'Type your email (or user name) and password.', 'bad'); return; }
+      busy($('lgo'), true, 'Signing in'); say(m, '');
+      const r = await MB.call('POST', '/v1/web/login', { login, password: pw });
+      if (r.ok) { location.href = next(); return; }
+      busy($('lgo'), false);
+      say(m, r.j.message || 'That did not go through. Try again.', 'bad');
+    });
+    // create account
     $('f').addEventListener('submit', async (e) => {
       e.preventDefault();
       const m = $('msg'), email = $('email').value.trim(), pw = $('pw').value;
@@ -209,7 +238,6 @@
       const r = await MB.call('POST', '/v1/web/signup', { email, password: pw, name: $('name').value.trim(), terms: true, termsVersion: G.version, ref: MB.ref(), hp: $('hp').value });
       if (r.ok) { location.href = next(); return; }
       busy($('go'), false);
-      if (r.ok) { location.href = next(); return; }
       say(m, r.j.message || 'That did not go through. Try again.', 'bad');
     });
   }
@@ -296,5 +324,5 @@
     });
   }
 
-  if (page === 'login') login(); else if (page === 'signup') signup(); else if (page === 'account') account();
+  if (page === 'login' || page === 'signup') auth(); else if (page === 'account') account();
 })();

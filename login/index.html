@@ -10,41 +10,82 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/acct.css?v=4">
+<link rel="stylesheet" href="/acct.css?v=5">
 </head>
 <body data-page="login">
 <div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
 <header>
   <a class="mark" href="/" aria-label="Market Bandit home"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
-  <a class="btn ghost hide-s" href="/#pricing">Pricing</a><a class="btn" href="/signup/">Create account</a>
+  <a class="btn ghost hide-s" href="/#pricing">Pricing</a><a class="btn" id="hdrswap" href="/signup/" data-mode="signup">Create account</a>
 </header>
-<main>
-  <section class="pitch">
+<main class="auth">
+  <div class="pitches">
+  <section class="pitch" data-for="login">
     <div class="brand"><img src="/logo.png" width="1600" height="479" alt=""><span>by NQCEL LLC</span></div>
     <h2>Welcome back.</h2>
     <p><strong>One account for nqcel.com and the Market Bandit app.</strong> Sign in to see your access, manage billing, and follow your affiliate link.</p>
     <ul class="ticks"><li><b>Same sign-in</b> on the website and in the app</li><li>Your plan, its end date and your computers</li><li>Your affiliate link and what it has earned</li></ul>
   </section>
-  <section class="sheet" aria-labelledby="h">
-    <div class="tb"><span>Account</span><span><b>Sign in</b></span></div>
-    <nav class="seg" aria-label="Account"><a href="/login/" aria-current="page">Sign in</a><a href="/signup/">Create account</a></nav>
-    <h1 id="h">Sign in</h1>
-    <p class="sub">Use your email or user name and your password.</p>
-    <div id="gwrap" hidden><div id="gbtn"></div><div class="or">or</div></div>
-    <form id="f" novalidate>
-      <label class="f"><span>Email or user name</span><input type="text" id="login" autocomplete="username" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
-      <label class="f"><span>Password</span><div class="in"><input type="password" id="pw" autocomplete="current-password" required maxlength="200"><button type="button" class="eye" data-eye="pw" aria-label="Show the password">Show</button></div></label>
-      <button class="btn wide" type="submit" id="go">Sign in</button>
-      <p class="msg" id="msg" role="status"></p>
-    </form>
-    <div class="links">
-      <span>New here? <a href="/signup/">Create an account</a></span>
-      <span>Forgot your password? Email <a href="mailto:xc@nqcel.com?subject=Market%20Bandit%20password">xc@nqcel.com</a> from the address on your account.</span>
+  <section class="pitch" data-for="signup" hidden>
+    <div class="brand"><img src="/logo.png" width="1600" height="479" alt=""><span>by NQCEL LLC</span></div>
+    <h2>Get your account ready.</h2>
+    <p><strong>Free to make.</strong> Buy Market Bandit from your account page when checkout opens; the same email and password sign you in to the app.</p>
+    <ul class="ticks"><li><b>Every concept included</b>: $10 a month at release</li><li>Connects to <b>Rithmic</b>, plus Tradovate and NinjaTrader through the bridge</li><li>One sign-in for the website and the app</li></ul>
+  </section>
+  </div>
+  <section class="sheet" id="authsheet" aria-labelledby="h-login">
+    <div class="tb"><span>Account</span><span><b id="tbmode">Sign in</b></span></div>
+    <nav class="seg" aria-label="Account"><a href="/login/" data-mode="login" aria-current="page">Sign in</a><a href="/signup/" data-mode="signup">Create account</a></nav>
+    <div class="pane" data-for="login">
+      <h1 id="h-login">Sign in</h1>
+      <p class="sub">Use your email or user name and your password.</p>
+      <div id="lgwrap" class="gwrap"><div id="lgbtn" class="gbtn"></div><div class="or">or</div></div>
+      <form id="lf" novalidate>
+        <label class="f"><span>Email or user name</span><input type="text" id="login" autocomplete="username" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
+        <label class="f"><span>Password</span><div class="in"><input type="password" id="lpw" autocomplete="current-password" required maxlength="200"><button type="button" class="eye" data-eye="lpw" aria-label="Show the password">Show</button></div></label>
+        <button class="btn wide" type="submit" id="lgo">Sign in</button>
+        <p class="msg" id="lmsg" role="status"></p>
+      </form>
+      <div class="links">
+        <span>New here? <a href="/signup/" data-mode="signup">Create an account</a></span>
+        <span>Forgot your password? Email <a href="mailto:xc@nqcel.com?subject=Market%20Bandit%20password">xc@nqcel.com</a> from the address on your account.</span>
+      </div>
+    </div>
+    <div class="pane" data-for="signup" hidden>
+      <span class="ref" id="refnote" hidden></span>
+      <h1 id="h-signup">Create your account</h1>
+      <p class="sub">Takes a few seconds.</p>
+      <div class="legalgate" id="gate">
+        <div class="gtop"><span>Read before you sign up</span><span id="gcount">0 of 2 read</span></div>
+        <button type="button" class="gdoc" data-doc="terms"><i></i><span><b>Terms of Service</b><em id="st-terms">Not read yet</em></span><span class="go">Read</span></button>
+        <button type="button" class="gdoc" data-doc="privacy"><i></i><span><b>Privacy Policy</b><em id="st-privacy">Not read yet</em></span><span class="go">Read</span></button>
+        <label class="check locked" id="termsl"><input type="checkbox" id="terms" disabled><span>I'm 18 or older, I've read the Terms of Service and Privacy Policy, and I accept them.</span></label>
+      </div>
+      <div id="gwrap" class="gwrap"><div id="gbtn" class="gbtn"></div><div class="or">or with email</div></div>
+      <form id="f" novalidate>
+        <label class="f"><span>Name <i>optional</i></span><input type="text" id="name" autocomplete="name" maxlength="80"></label>
+        <label class="f"><span>Email</span><input type="email" id="email" autocomplete="email" spellcheck="false" autocapitalize="none" required maxlength="254"></label>
+        <label class="f"><span>Password <i id="pwhint">8 or more</i></span><div class="in"><input type="password" id="pw" autocomplete="new-password" required minlength="8" maxlength="200"><button type="button" class="eye" data-eye="pw" aria-label="Show the password">Show</button></div><div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div></label>
+        <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn wide" type="submit" id="go">Create account</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+      <div class="links"><span>Have an account? <a href="/login/" data-mode="login">Sign in</a></span></div>
     </div>
   </section>
 </main>
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rd-title">
+  <div class="rsheet sheet">
+    <div class="tb"><span id="rd-step">Legal · 1 of 2</span><button type="button" class="rx" id="rd-x" aria-label="Close">Close</button></div>
+    <nav class="ltabs" aria-label="Legal pages"><button type="button" data-doc="terms">Terms of Service</button><button type="button" data-doc="privacy">Privacy Policy</button></nav>
+    <h1 id="rd-title">Terms of Service</h1>
+    <div class="rbar"><i id="rd-bar"></i></div>
+    <div class="rbody" id="rd-body" tabindex="0"><p class="loading">Loading</p></div>
+    <div class="rfoot"><span id="rd-hint">Scroll to the end to continue</span><button type="button" class="btn" id="rd-next" disabled>Next: Privacy Policy</button></div>
+  </div>
+</div>
 <footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
-<script src="/mb.js?v=4"></script>
-<script src="/acct.js?v=4"></script>
+<script src="/mb.js?v=5"></script>
+<script src="/acct.js?v=5"></script>
 </body>
 </html>
