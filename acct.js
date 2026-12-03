@@ -1,0 +1,166 @@
+// Market Bandit · nqcel.com: sign in, sign up and the account page. Everything from the server goes on the page as text, never HTML.
+(() => {
+  'use strict';
+  const MB = window.MB, page = document.body.dataset.page;
+  const $ = (id) => document.getElementById(id);
+  const TERMS = '2026-12-03';
+  const say = (el, text, cls) => { if (!el) return; el.textContent = text || ''; el.className = `msg${cls ? ' ' + cls : ''}`; };
+  const day = (ms) => new Date(Number(ms)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const money = (c) => (Number(c) / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const next = () => { const n = new URLSearchParams(location.search).get('next'); return n === 'buy' ? '/account/?buy=1' : '/account/'; };
+  const el = (tag, props, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  };
+
+  // ---- Sign in with Google (Google's own button; the server checks what it gives)
+  function google(onCred) {
+    const id = MB.config && MB.config.google;
+    if (!id || !$('gbtn')) return;
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => {
+      try {
+        window.google.accounts.id.initialize({ client_id: id, callback: (r) => onCred(r && r.credential), ux_mode: 'popup', auto_select: false, itp_support: true });
+        window.google.accounts.id.renderButton($('gbtn'), { theme: 'filled_black', size: 'large', shape: 'rectangular', text: page === 'signup' ? 'signup_with' : 'signin_with', width: 320, logo_alignment: 'left' });
+        $('gwrap').hidden = false;
+      } catch {}
+    };
+    document.head.append(s);
+  }
+  async function withGoogle(cred, terms) {
+    const m = $('msg');
+    if (!cred) { say(m, 'Google sign-in did not go through. Try again.', 'bad'); return; }
+    say(m, 'Signing you in…');
+    const r = await MB.call('POST', '/v1/web/google', { credential: cred, terms: !!terms, termsVersion: TERMS, ref: MB.ref() });
+    if (r.ok) { location.href = next(); return; }
+    if (r.j.error === 'terms') { location.href = '/signup/?google=1'; return; }
+    say(m, r.j.message || 'That did not go through. Try again.', 'bad');
+  }
+
+  // ---- sign in
+  async function login() {
+    await MB.ready;
+    if (MB.me) { location.replace(next()); return; }
+    google((cred) => withGoogle(cred, false));
+    $('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const login = $('login').value.trim(), pw = $('pw').value, m = $('msg');
+      if (!login || !pw) { say(m, 'Type your email (or user name) and password.', 'bad'); return; }
+      $('go').disabled = true; say(m, 'Signing in…');
+      const r = await MB.call('POST', '/v1/web/login', { login, password: pw });
+      $('go').disabled = false;
+      if (r.ok) { location.href = next(); return; }
+      say(m, r.j.message || 'That did not go through. Try again.', 'bad');
+    });
+  }
+
+  // ---- sign up
+  async function signup() {
+    await MB.ready;
+    if (MB.me) { location.replace(next()); return; }
+    const ref = MB.ref();
+    if (ref) { $('refnote').textContent = `Invited by ${ref.code}`; $('refnote').hidden = false; }
+    if (new URLSearchParams(location.search).get('google')) say($('msg'), "You're new here: tick the box above, then continue with Google again.");
+    google((cred) => {
+      if (!$('terms').checked) { say($('msg'), 'Tick the box to accept the terms first, then continue with Google.', 'bad'); $('terms').focus(); return; }
+      withGoogle(cred, true);
+    });
+    $('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const m = $('msg'), email = $('email').value.trim(), pw = $('pw').value;
+      if (!$('terms').checked) { say(m, 'Tick the box to accept the terms first.', 'bad'); $('terms').focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say(m, 'Type the email address you want to use.', 'bad'); $('email').focus(); return; }
+      if (pw.length < 8) { say(m, 'Use at least 8 characters for the password.', 'bad'); $('pw').focus(); return; }
+      $('go').disabled = true; say(m, 'Making your account…');
+      const r = await MB.call('POST', '/v1/web/signup', { email, password: pw, name: $('name').value.trim(), terms: true, termsVersion: TERMS, ref: MB.ref(), hp: $('hp').value });
+      $('go').disabled = false;
+      if (r.ok) { location.href = next(); return; }
+      say(m, r.j.message || 'That did not go through. Try again.', 'bad');
+    });
+  }
+
+  // ---- the account page
+  async function buy(btn, m) {
+    if (btn) btn.disabled = true; say(m, 'Opening checkout…');
+    const r = await MB.call('POST', '/v1/web/checkout', {});
+    if (r.ok && r.j.url && /^https:\/\/checkout\.stripe\.com\//.test(r.j.url)) { location.href = r.j.url; return; }
+    if (btn) btn.disabled = false; say(m, r.j.message || 'Checkout did not open. Try again in a moment.', r.status === 503 ? '' : 'bad');
+  }
+  async function billing(btn, m) {
+    btn.disabled = true;
+    const r = await MB.call('POST', '/v1/web/billing', {});
+    if (r.ok && r.j.url && /^https:\/\/billing\.stripe\.com\//.test(r.j.url)) { location.href = r.j.url; return; }
+    btn.disabled = false; say(m, r.j.message || 'That did not open. Try again in a moment.', 'bad');
+  }
+  function render(d) {
+    const u = d.user, a = d.access;
+    $('hello').textContent = u.display ? `Hi, ${u.display.split(' ')[0]}` : 'Your account';
+    $('uline').textContent = `User name ${u.username}${u.email ? ` · ${u.email}` : ''}${u.google ? ' · Google' : ''}`;
+    $('planb').textContent = a.app ? d.planName : a.expired ? 'Access ended' : 'No Market Bandit yet';
+    $('planb').className = `badge ${a.app ? 'on' : a.expired ? 'end' : 'off'}`;
+    // Market Bandit
+    const box = $('app'); box.replaceChildren();
+    const m = el('p', { class: 'msg', role: 'status' });
+    if (a.app) {
+      box.append(el('div', { class: 'kv' },
+        el('span', { class: 'k' }, 'Access'), el('span', { class: 'v' }, a.expiresAt ? `until ${day(a.expiresAt)}` : 'no end date'),
+        el('span', { class: 'k' }, 'Computers'), el('span', { class: 'v' }, String(a.computers || 1)),
+        d.sub && d.sub.status ? el('span', { class: 'k' }, 'Subscription') : null, d.sub && d.sub.status ? el('span', { class: 'v' }, `${d.sub.status}${d.sub.until ? ` · renews ${day(d.sub.until)}` : ''}`) : null));
+      box.append(el('p', { class: 'small' }, 'Sign in to the app with your user name (or email) and ', u.noPassword ? 'a password you set here first.' : 'your password.'));
+      const row = el('div', { class: 'row' });
+      if (d.download) row.append(el('a', { class: 'btn', href: d.download, rel: 'noopener' }, 'Download Market Bandit'));
+      if (d.sub) { const b = el('button', { class: 'btn ghost', type: 'button' }, 'Manage billing'); b.addEventListener('click', () => billing(b, m)); row.append(b); }
+      box.append(row, m);
+    } else {
+      box.append(el('p', { class: 'small' }, a.expired ? `Your access ended on ${day(a.expiresAt)}.` : "This account doesn't have Market Bandit yet.",
+        ' Market Bandit is ', (MB.config && MB.config.price) || '$10 / month', ': every concept included.'));
+      const b = el('button', { class: 'btn', type: 'button' }, d.sales ? `Buy · ${(MB.config && MB.config.price) || '$10 / month'}` : 'Checkout opens at release');
+      if (d.sales) b.addEventListener('click', () => buy(b, m)); else b.disabled = true;
+      box.append(el('div', { class: 'row' }, b), m);
+      if (!d.sales) box.append(el('p', { class: 'note' }, "We'll email you the moment you can buy. Your account is ready for it."));
+      if (d.sub) { const g = el('button', { class: 'btn ghost', type: 'button' }, 'Manage billing'); g.addEventListener('click', () => billing(g, m)); box.append(el('div', { class: 'row', style: 'margin-top:10px' }, g)); }
+    }
+    // password
+    $('oldl').hidden = !!u.noPassword;
+    $('pwh').textContent = u.noPassword ? 'Set a password' : 'Password';
+    $('pwnote').textContent = u.noPassword ? 'You sign in here with Google. Set a password to sign in to the Market Bandit app.' : 'Changing it signs the app out on your computers: sign in again with the new one.';
+    // affiliate
+    const f = d.affiliate; $('aff').hidden = !f;
+    if (f) {
+      $('afflink').textContent = f.link;
+      $('affpct').textContent = `You earn ${f.pct}% of what your sign-ups pay.`;
+      const st = (label, v) => el('div', { class: 'stat' }, el('b', null, v), el('span', null, label));
+      $('affstats').replaceChildren(st('Clicks', String(f.clicks)), st('Sign-ups', String(f.signups)), st('Customers', String(f.customers)), st('Earned', money(f.earned)), st('Owed to you', money(f.owed)), st('Your cut', `${f.pct}%`));
+    }
+    $('wait').hidden = true; $('acct').hidden = false; $('out').hidden = false;
+  }
+  async function account() {
+    await MB.ready;
+    if (!MB.me) { location.replace(`/login/${location.search.includes('buy=1') ? '?next=buy' : ''}`); return; }
+    let d = MB.me; render(d);
+    const q = new URLSearchParams(location.search);
+    if (q.get('paid')) {
+      say($('waitmsg'), '');
+      for (let i = 0; i < 10 && !d.access.app; i++) { await new Promise((r) => setTimeout(r, 1500)); const r = await MB.call('GET', '/v1/web/me'); if (r.ok && r.j.signedIn) { d = r.j; render(d); } }
+      const m = $('app').querySelector('.msg'); if (m) say(m, d.access.app ? 'Thank you! Market Bandit is yours. Your sign-in details are on their way to your email.' : 'Thank you! Your payment is being confirmed: this page updates in a moment.', 'ok');
+      history.replaceState(null, '', '/account/');
+    } else if (q.get('buy') && d.sales && !d.access.app) { history.replaceState(null, '', '/account/'); buy(null, $('app').querySelector('.msg')); }
+    else if (q.get('canceled')) history.replaceState(null, '', '/account/');
+    $('out').addEventListener('click', async () => { await MB.call('POST', '/v1/web/logout', {}); location.href = '/'; });
+    $('affcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('afflink').textContent); $('affcopy').textContent = 'Copied'; setTimeout(() => { $('affcopy').textContent = 'Copy link'; }, 1600); } catch {} });
+    $('pwf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const m = $('pwmsg'), nw = $('new').value;
+      if (nw.length < 8) { say(m, 'Use at least 8 characters.', 'bad'); return; }
+      $('pwgo').disabled = true;
+      const r = await MB.call('POST', '/v1/web/password', { old: $('old').value, new: nw });
+      $('pwgo').disabled = false;
+      if (r.ok) { $('old').value = ''; $('new').value = ''; render(r.j); say(m, 'Saved. Use it to sign in to the app.', 'ok'); } else say(m, r.j.message || 'That did not go through.', 'bad');
+    });
+  }
+
+  if (page === 'login') login(); else if (page === 'signup') signup(); else if (page === 'account') account();
+})();

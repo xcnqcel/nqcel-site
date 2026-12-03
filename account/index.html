@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your account · Market Bandit</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/acct.css">
+</head>
+<body data-page="account">
+<header class="top">
+  <a class="mark" href="/"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
+  <nav><a class="plain" href="/">Home</a><button class="btn ghost" type="button" id="out" hidden>Sign out</button></nav>
+</header>
+<main>
+  <div class="grid" id="acct" hidden>
+    <section class="card full">
+      <div class="who"><div><h1 id="hello">Your account</h1><div class="u" id="uline"></div></div><span class="badge off" id="planb"></span></div>
+    </section>
+    <section class="card">
+      <h2>Market Bandit</h2>
+      <div id="app"></div>
+    </section>
+    <section class="card">
+      <h2 id="pwh">Password</h2>
+      <p class="small" id="pwnote"></p>
+      <form id="pwf" novalidate>
+        <label id="oldl"><span>Current password</span><input type="password" id="old" autocomplete="current-password" maxlength="200"></label>
+        <label><span>New password (8 or more)</span><input type="password" id="new" autocomplete="new-password" minlength="8" maxlength="200"></label>
+        <button class="btn" type="submit" id="pwgo">Save password</button>
+        <p class="msg" id="pwmsg" role="status"></p>
+      </form>
+    </section>
+    <section class="card full" id="aff" hidden>
+      <h2>Your affiliate link</h2>
+      <div class="code" id="afflink"></div>
+      <div class="row" style="margin:0 0 16px"><button class="btn" type="button" id="affcopy">Copy link</button><span class="small" id="affpct"></span></div>
+      <div class="stats" id="affstats"></div>
+      <p class="small">Anyone who opens your link and makes an account within 30 days counts for you. Earnings are paid out by NQCEL LLC.</p>
+    </section>
+  </div>
+  <section class="card" id="wait"><p class="sub" id="waitmsg">Loading your account…</p></section>
+</main>
+<footer>Market Bandit by NQCEL LLC · <a href="/">nqcel.com</a> · <a href="/#legal">Terms and privacy</a></footer>
+<script src="/mb.js"></script>
+<script src="/acct.js"></script>
+</body>
+</html>
