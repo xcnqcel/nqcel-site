@@ -284,3 +284,46 @@ main.auth #authsheet .tb:after{content:"";position:absolute;left:-30%;bottom:-1p
 .paid li.tot{border-color:rgba(0,199,253,.35)}.paid li.tot b{color:var(--cyan)}
 @media (min-width:901px){main.auth{padding-top:clamp(24px,9vh,96px)}main.auth .pitches{padding-top:0}main.auth .pitch .brand img{width:min(280px,50vw)}main.auth .pitch h2{margin-bottom:10px}}
 @media (max-width:900px){main.auth .ticks{display:none}}
+
+/* ---- (4 Dec) the creator code at checkout */
+.ccode{margin:4px 0 16px;padding:14px;border:1px solid rgba(0,199,253,.28);background:linear-gradient(180deg,rgba(0,199,253,.06),rgba(20,20,20,.35))}
+.ccode label{display:flex;gap:8px;align-items:baseline;font:600 10px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
+.ccode label em{font-style:normal;color:var(--ink-3);letter-spacing:.08em}
+.ccode input{height:44px;font:600 15px var(--f-mono)}
+.ccode input.good{border-color:var(--cyan)}.ccode input.bad{border-color:var(--down)}
+.cmsg{display:block;min-height:1.3em;margin-top:7px;font-size:13px;color:var(--ink-3)}.cmsg.good{color:var(--cyan)}.cmsg.bad{color:var(--down)}
+.ccode .note{margin:6px 0 0}.ccode .note a{color:var(--ink-2)}
+
+/* ---- (4 Dec) the giveaway page */
+main.gw{grid-template-columns:minmax(0,1fr);align-items:start;width:min(980px,100%)}
+.gwhero{position:relative;overflow:hidden}
+.gwhero:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);transform:translateX(-100%);animation:gwshine 6s ease-in-out infinite;pointer-events:none}
+@keyframes gwshine{60%,100%{transform:translateX(100%)}}
+.gwhero .lab{font:700 10.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.gwhero h1{font-size:clamp(30px,5vw,52px);margin:10px 0 6px}
+.gwhero .prize{font:800 clamp(20px,3vw,28px)/1.2 var(--f-display);font-stretch:110%;color:var(--ink);margin:0 0 10px}
+.gwhero .det{color:var(--ink-2);white-space:pre-wrap;margin:0 0 14px}
+.clock{display:flex;gap:8px;flex-wrap:wrap}
+.clock div{min-width:74px;border:1px solid rgba(0,199,253,.4);background:rgba(0,199,253,.06);padding:10px 12px;text-align:center}
+.clock b{display:block;font:800 28px/1 var(--f-display);font-stretch:110%;color:var(--cyan)}
+.clock span{font:600 9px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.ends{font:500 12px var(--f-mono);color:var(--ink-3);margin:10px 0 0}
+.mine{display:flex;gap:16px;align-items:center}
+.mine .big{font:800 64px/1 var(--f-display);font-stretch:110%;color:var(--cyan);min-width:70px;text-align:center}
+.mine p{margin:0 0 6px}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.how li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--ink-2)}
+.how li i{flex:none;display:grid;place-items:center;width:34px;height:34px;font:800 12px var(--f-mono);font-style:normal;color:var(--cyan);border:1px solid rgba(0,199,253,.4);background:rgba(0,199,253,.06)}
+.how li b{color:var(--ink)}
+.past{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.past li{border:1px solid rgba(255,255,255,.14);background:rgba(20,20,20,.5);padding:10px 12px;display:grid;gap:3px}
+.past li b{font-size:14px}.past li span{font-size:13px;color:var(--ink-2)}.past li small{font:500 11px var(--f-mono);color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.gwhero:after{animation:none}}
+
+/* ---- (4 Dec) official rules */
+main.rules{grid-template-columns:minmax(0,1fr);width:min(860px,100%)}
+.rules .sheet{max-width:none}
+.rules h1{font-size:clamp(26px,4vw,38px);margin:0 0 6px}
+.rules h3{font:700 11px/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:22px 0 8px}
+.rules p,.rules li{font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.rules .caps{font-weight:700;color:var(--ink)}

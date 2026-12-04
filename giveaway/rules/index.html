@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Giveaway official rules · Market Bandit</title>
+<meta name="description" content="Market Bandit's monthly giveaway: paying members are in, buyers with a creator code get 2x entries, and anyone can enter free.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/acct.css?v=10">
+</head>
+<body data-page="rules">
+<div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
+<header>
+  <a class="mark" href="/" aria-label="Market Bandit home"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
+  <a class="btn ghost hide-s" href="/">Home</a><a class="btn" id="hdr-acct" href="/login/?next=giveaway">Sign in</a>
+</header>
+<main class="rules">
+  <section class="sheet">
+    <div class="tb"><span>Official rules</span><span>NQCEL LLC</span></div>
+    <h1>Market Bandit monthly giveaway</h1>
+    <p class="note">Official rules · effective December 4, 2026</p>
+    <p class="caps">NO PURCHASE NECESSARY TO ENTER OR WIN. <span id="r-odds">A PURCHASE DOES NOT INCREASE YOUR CHANCES OF WINNING.</span> VOID WHERE PROHIBITED.</p>
+    <h3>1. Sponsor</h3>
+    <p>NQCEL LLC ("Sponsor"), maker of Market Bandit. Contact: xc@nqcel.com · nqcel.com.</p>
+    <h3>2. Who can enter</h3>
+    <p>Open to legal residents of the 50 United States and the District of Columbia who are 18 or older (or the age of majority where they live, if older) when they enter. Not open to employees and contractors of Sponsor (Market Bandit team accounts), or to their immediate family or household members. Void where prohibited or restricted by law. One person, one account: someone using more than one account may be disqualified.</p>
+    <h3>3. When</h3>
+    <p>A giveaway runs each month during the period shown with it at nqcel.com/giveaway/ and in Market Bandit's Community tab (Giveaway). Times are New York time. Sponsor's computer clock is the official clock.</p>
+    <h3>4. How to enter</h3>
+    <ul>
+      <li><b>Members.</b> Anyone with an active, paid Market Bandit subscription at the time of the draw is entered automatically with 1 entry. A member whose subscription was bought with a valid affiliate creator code has 2 entries, for every giveaway while that subscription stays active.</li>
+      <li><b>Free entry (no purchase).</b> Anyone eligible can make a free account at nqcel.com and, once per giveaway, press "Enter free" at nqcel.com/giveaway/ or in Market Bandit's Community tab. A free entry counts as <span id="r-fw">2</span> entries.</li>
+      <li><b>Once each.</b> A person counts once per giveaway: someone who qualifies in more than one way receives the largest number of entries they qualify for, not the sum.</li>
+      <li>Entries made by script, bot or any automated means, or through more than one account, are void.</li>
+    </ul>
+    <h3>5. Choosing winners</h3>
+    <p>After each giveaway ends, Sponsor chooses the number of winners shown with it, at random from all eligible entries, by a computer random number generator, each entry having an equal chance. The odds of winning depend on the number of eligible entries received.</p>
+    <h3>6. Telling the winners</h3>
+    <p>Winners are told by email at the address on their account and must reply within 14 days to claim the prize. A winner may be asked to sign a declaration of eligibility and a liability and publicity release (where the law allows) and to give the tax information the law requires. A prize not claimed in time, or a winner found not eligible, is forfeited and Sponsor may choose another winner. Winners are shown in Market Bandit's Community tab by their Community username.</p>
+    <h3>7. Prizes</h3>
+    <p>Each giveaway's prize, and its approximate retail value, are described with it. Prizes can't be transferred, exchanged or redeemed for cash; Sponsor may substitute a prize of equal or greater value. A prize of Market Bandit time is added to the winner's account. Any taxes are the winner's.</p>
+    <h3>8. General</h3>
+    <p>By entering, entrants accept these rules and Sponsor's decisions, which are final. Sponsor may disqualify anyone who tampers with the entry process or breaks these rules or the Market Bandit Terms of Service, and may cancel, modify or suspend a giveaway if fraud, technical failure or anything else beyond its control affects it, choosing winners from the eligible entries received before then. To the extent the law allows, entrants release Sponsor from liability arising from the giveaway or a prize. This giveaway is not sponsored, endorsed or administered by, or associated with, Discord, YouTube, TikTok, X, Google, Apple, Rithmic, NinjaTrader, Tradovate or any prop firm.</p>
+    <h3>9. Privacy</h3>
+    <p>Entry information is used to run the giveaway, as described in our Privacy Policy at nqcel.com.</p>
+    <h3>10. Winners list</h3>
+    <p>For the names of the winners of a giveaway, email xc@nqcel.com within 60 days of its end, with "Giveaway winners" in the subject.</p>
+    <h3>11. Law</h3>
+    <p>These rules are governed by the laws of the United States and of the state in which NQCEL LLC is organized, without regard to conflict of law rules. Any dispute is resolved as set out in the Market Bandit Terms of Service.</p>
+  </section>
+</main>
+<script>
+// the free entry's worth and the odds line follow the giveaway's own setting (MBC Cloud 1.2.24)
+fetch('https://desk.nqcel.com/v1/web/giveaway', { credentials: 'omit', headers: { 'X-MB': '1' } }).then((r) => r.ok ? r.json() : null).then((j) => {
+  if (!j || !Number(j.freeWeight)) return; const n = Math.max(1, Math.min(10, Math.round(Number(j.freeWeight))));
+  document.getElementById('r-fw').textContent = String(n);
+  if (n < 2) document.getElementById('r-odds').textContent = 'A FREE ENTRY COUNTS AS ' + n + ' ENTRY; A SUBSCRIPTION BOUGHT WITH A CREATOR CODE COUNTS AS 2.';
+}).catch(() => {});
+</script>
+<footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/affiliates/">Affiliates</a> · <a href="/giveaway/">Giveaway</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
+<script src="/mb.js?v=10"></script>
+<script src="/acct.js?v=10"></script>
+</body>
+</html>

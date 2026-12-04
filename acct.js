@@ -7,7 +7,7 @@
   const say = (el, text, cls) => { if (!el) return; el.textContent = text || ''; el.className = `msg${cls ? ' ' + cls : ''}`; };
   const day = (ms) => new Date(Number(ms)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const money = (c) => (Number(c) / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-  const next = () => { const n = new URLSearchParams(location.search).get('next'); return n === 'buy' ? '/account/?buy=1' : '/account/'; };
+  const next = () => { const n = new URLSearchParams(location.search).get('next'); return n === 'buy' ? '/account/?buy=1' : n === 'giveaway' ? '/giveaway/' : '/account/'; };
   const el = (tag, props, ...kids) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
@@ -244,9 +244,26 @@
   }
 
   // ---- the account page
+  // (4 Dec) a creator code at checkout: no discount; it gives the buyer 2x entries in the monthly giveaway and credits the affiliate
+  const CODE = { v: '', ok: null, t: 0, seq: 0 };
+  async function checkCode(inp, out) {
+    const v = inp.value.trim(), my = ++CODE.seq; CODE.v = v; CODE.ok = null;
+    if (!v) { out.textContent = ''; out.className = 'cmsg'; inp.classList.remove('good', 'bad'); return; }
+    if (!/^[A-Za-z0-9._-]{3,40}$/.test(v)) { CODE.ok = false; out.textContent = 'Codes are letters, digits, . _ or -'; out.className = 'cmsg bad'; inp.classList.add('bad'); inp.classList.remove('good'); return; }
+    out.textContent = 'Checking…'; out.className = 'cmsg';
+    const r = await MB.call('GET', `/v1/web/code?code=${encodeURIComponent(v)}`);
+    if (my !== CODE.seq) return;
+    CODE.ok = r.ok && r.j.ok === true;
+    if (r.status === 404) { CODE.ok = null; out.textContent = ''; return; }   // a server before 1.2.24: checked at checkout
+    out.textContent = CODE.ok ? `Code ${r.j.code} applied: 2x giveaway entries every month you stay subscribed.` : "That code isn't valid.";
+    out.className = `cmsg ${CODE.ok ? 'good' : 'bad'}`; inp.classList.toggle('good', CODE.ok); inp.classList.toggle('bad', !CODE.ok);
+  }
   async function buy(btn, m) {
+    const inp = $('ccode'), code = inp ? inp.value.trim() : ((MB.ref() || {}).code || '');
+    if (inp && code && CODE.ok === false) { say(m, "That creator code isn't valid. Fix it or clear it.", 'bad'); inp.focus(); return; }
     busy(btn, true, 'Opening checkout'); say(m, '');
-    const r = await MB.call('POST', '/v1/web/checkout', {});
+    let r = await MB.call('POST', '/v1/web/checkout', code ? { code } : {});
+    if (!r.ok && !inp && r.j && (r.j.error === 'bad_code' || r.j.error === 'own_code')) r = await MB.call('POST', '/v1/web/checkout', {});   // a stale link's code: go on without it
     if (r.ok && r.j.url && /^https:\/\/checkout\.stripe\.com\//.test(r.j.url)) { location.href = r.j.url; return; }
     busy(btn, false); say(m, r.j.message || 'Checkout did not open. Try again in a moment.', r.status === 503 ? '' : 'bad');
   }
@@ -282,6 +299,14 @@
         ' Market Bandit is ', (MB.config && MB.config.price) || '$10 / month', ': every concept included.'));
       const b = el('button', { class: 'btn', type: 'button' }, d.sales ? `Buy · ${(MB.config && MB.config.price) || '$10 / month'}` : 'Checkout opens at release');
       if (d.sales) b.addEventListener('click', () => buy(b, m)); else b.disabled = true;
+      // the creator code: filled from the affiliate link they came through
+      const ci = el('input', { id: 'ccode', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', placeholder: 'e.g. jordan', 'aria-describedby': 'ccodemsg' });
+      const cm = el('span', { class: 'cmsg', id: 'ccodemsg', role: 'status' });
+      const ref = MB.ref(); if (ref) ci.value = ref.code;
+      let tm = 0; ci.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => checkCode(ci, cm), 350); });
+      box.append(el('div', { class: 'ccode' }, el('label', { for: 'ccode' }, 'Creator code ', el('em', null, 'optional')), ci, cm,
+        el('p', { class: 'note' }, 'No discount: buying with a creator\'s code gives you 2x entries in our ', el('a', { href: '/giveaway/' }, 'monthly giveaway'), ', for as long as you stay subscribed, and supports that creator.')));
+      if (ci.value) checkCode(ci, cm);
       box.append(el('div', { class: 'row' }, b), m);
       if (!d.sales) box.append(el('p', { class: 'note' }, "We'll email you the moment you can buy. Your account is ready for it."));
       if (d.sub) { const g = el('button', { class: 'btn ghost', type: 'button' }, 'Manage billing'); g.addEventListener('click', () => billing(g, m)); box.append(el('div', { class: 'row', style: 'margin-top:10px' }, g)); }

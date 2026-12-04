@@ -68,13 +68,16 @@
       experience: val('experience'), prop: val('prop'), markets, username: val('username'), why: val('why'), promote: val('promote'),
       adult: $('adult').checked, agree: $('agree').checked, hp: $('hp').value, page: location.hostname };
     let j = null;
+    // (4 Dec) to the owner's email and Sheet (the Apps Script), and to MBC Cloud too, where the Dev Panel approves it in one click
+    const toServer = window.MB ? MB.call('POST', '/v1/web/affiliate/apply', { ...body, action: undefined, page: undefined }).catch(() => null) : Promise.resolve(null);
     try {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
       const r = await fetch(URL_, { method: 'POST', body: JSON.stringify(body), signal: ac.signal });
       clearTimeout(t); j = await r.json().catch(() => null);
     } catch {}
+    const k = await toServer;
     go.disabled = false; go.textContent = 'Send my application';
-    if (j && j.ok) { sent(body.email); return; }
+    if ((j && j.ok) || (k && k.ok)) { sent(body.email); return; }
     if (j && j.error === 'missing' && j.field) {
       const el = $(j.field) || $('markets'); if (el) { el.setAttribute('aria-invalid', 'true'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       say('One answer needs another look: it is marked in red.', 'bad'); return;

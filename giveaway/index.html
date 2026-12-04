@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monthly giveaway · Market Bandit</title>
+<meta name="description" content="Market Bandit's monthly giveaway: paying members are in, buyers with a creator code get 2x entries, and anyone can enter free.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/acct.css?v=10">
+</head>
+<body data-page="giveaway">
+<div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
+<header>
+  <a class="mark" href="/" aria-label="Market Bandit home"><img src="/logo.png" width="1600" height="479" alt="Market Bandit"></a>
+  <a class="btn ghost hide-s" href="/">Home</a><a class="btn" id="hdr-acct" href="/login/?next=giveaway">Sign in</a>
+</header>
+<main class="gw">
+  <div class="grid">
+    <section class="sheet full gwhero" id="hero">
+      <div class="tb"><span>Monthly giveaway</span><span id="tbstate">Loading</span></div>
+      <div id="herobox"><div class="loading">Loading</div></div>
+    </section>
+    <section class="sheet" style="--d:.06s">
+      <div class="tb"><span>Your entries</span><span id="tbme"></span></div>
+      <div id="mine"><div class="loading">Loading</div></div>
+    </section>
+    <section class="sheet" style="--d:.12s">
+      <div class="tb"><span>How it works</span><span>No purchase necessary</span></div>
+      <ul class="how">
+        <li><i>1</i><span><b>Market Bandit members</b> with an active subscription are in every month, automatically, with 1 entry.</span></li>
+        <li><i>2x</i><span><b>Bought with a creator code?</b> 2 entries every month, for as long as you stay subscribed. Type a creator's code when you buy.</span></li>
+        <li><i>FREE</i><span><b>No purchase necessary.</b> Anyone can enter free once a month with a free nqcel.com account: it counts as <span id="fw">2</span> entries.</span></li>
+        <li><i>?</i><span>A person counts once. Winners are drawn at random after the giveaway ends and shown in Market Bandit's Community tab.</span></li>
+      </ul>
+      <p class="note"><a href="/giveaway/rules/">Official rules</a> · Open to legal residents of the 50 US states and DC, 18 or older. Void where prohibited.</p>
+    </section>
+    <section class="sheet full" style="--d:.18s" id="pastbox" hidden>
+      <div class="tb"><span>Past winners</span><span></span></div>
+      <ul class="past" id="past"></ul>
+    </section>
+  </div>
+</main>
+<footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/affiliates/">Affiliates</a> · <a href="/giveaway/">Giveaway</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
+<script src="/mb.js?v=10"></script>
+<script src="/acct.js?v=10"></script>
+<script src="/gw.js?v=10"></script>
+</body>
+</html>
