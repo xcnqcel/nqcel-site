@@ -31,6 +31,79 @@
     };
     draw(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
   })();
+
+  // ---- (4 Dec) the sign-in page's demo chart: simulated candles (buyers cyan, sellers white), Compass-style levels, delta
+  // bubbles. Made up as it goes (labelled "Demo · simulated"); still when reduced motion is asked for.
+  (function demo() {
+    const c = $('demo'); if (!c) return;
+    const g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const W = 9, GAP = 4, STEP = W + GAP, TICK = 0.25;
+    let seed = 20261204; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const bars = []; let px = 21450, vol = 3.2, drift = 0;
+    const next = () => {
+      drift = drift * 0.9 + (rnd() - 0.5) * 0.9; vol = Math.max(1.4, Math.min(6, vol + (rnd() - 0.5) * 0.6));
+      const o = px, cl = Math.round((o + drift * vol + (rnd() - 0.5) * vol * 2) / TICK) * TICK;
+      const h = Math.max(o, cl) + rnd() * vol * 0.9, l = Math.min(o, cl) - rnd() * vol * 0.9;
+      px = cl; return { o, h, l, c: cl, d: rnd() < 0.12 ? (cl >= o ? 1 : -1) * (0.5 + rnd()) : 0 };
+    };
+    let w = 0, hgt = 0, dpr = 1, lo = 0, hi = 0, off = 0, last = 0, live = null;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); w = c.clientWidth; hgt = c.clientHeight; c.width = Math.round(w * dpr); c.height = Math.round(hgt * dpr); };
+    size(); addEventListener('resize', () => { size(); draw(); });
+    const N = () => Math.ceil(w / STEP) + 2;
+    while (bars.length < N() + 4) bars.push(next());
+    live = next(); live.c = live.o; live.h = live.l = live.o;
+    const y = (v) => hgt - 14 - ((v - lo) / Math.max(1, hi - lo)) * (hgt - 28);
+    function draw() {
+      const n = N(), view = bars.slice(-n).concat([live]);
+      let mn = Infinity, mx = -Infinity; for (const b of view) { mn = Math.min(mn, b.l); mx = Math.max(mx, b.h); }
+      const pad = (mx - mn) * 0.12 + 2;
+      if (!hi) { lo = mn - pad; hi = mx + pad; } else { lo += (mn - pad - lo) * 0.08; hi += (mx + pad - hi) * 0.08; }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, hgt);
+      // the grid
+      g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1; g.beginPath();
+      for (let x = (-off % 52) + 52; x < w; x += 52) { g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, hgt); }
+      g.stroke();
+      // the levels: a ladder around the session's middle, every 8 points
+      const mid = Math.round(((lo + hi) / 2) / 8) * 8;
+      g.font = '600 9px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'right'; g.textBaseline = 'bottom';
+      for (let k = -4; k <= 4; k++) {
+        const v = mid + k * 8, yy = Math.round(y(v)) + .5; if (yy < 4 || yy > hgt - 4) continue;
+        g.setLineDash(k === 0 ? [] : [4, 5]); g.strokeStyle = k === 0 ? 'rgba(0,199,253,.55)' : 'rgba(255,255,255,.22)';
+        g.beginPath(); g.moveTo(0, yy); g.lineTo(w - 64, yy); g.stroke();
+        g.fillStyle = k === 0 ? 'rgba(0,199,253,.9)' : 'rgba(255,255,255,.5)';
+        g.fillText(k === 0 ? 'PIVOT' : `${k > 0 ? '+' : '−'}${Math.abs(k) * 8}`, w - 66, yy - 2);
+      }
+      g.setLineDash([]);
+      // the candles
+      const x0 = w - 70 - (view.length - 1) * STEP + off;
+      view.forEach((b, i) => {
+        const x = Math.round(x0 + i * STEP), up = b.c >= b.o, col = up ? '#00C7FD' : '#F2F2F2';
+        g.fillStyle = col; g.globalAlpha = up ? 1 : 0.86;
+        g.fillRect(x + W / 2 - 0.5, Math.round(y(b.h)), 1, Math.max(1, Math.round(y(b.l) - y(b.h))));
+        const t = Math.round(y(Math.max(b.o, b.c))), bh = Math.max(1, Math.round(y(Math.min(b.o, b.c))) - t);
+        g.fillRect(x, t, W, bh); g.globalAlpha = 1;
+        if (b.d) { const r = 3 + Math.abs(b.d) * 5; g.beginPath(); g.arc(x + W / 2, y(b.d > 0 ? b.l : b.h) + (b.d > 0 ? r + 3 : -r - 3), r, 0, 7);
+          g.fillStyle = b.d > 0 ? 'rgba(0,199,253,.22)' : 'rgba(242,242,242,.16)'; g.fill(); g.strokeStyle = b.d > 0 ? 'rgba(0,199,253,.8)' : 'rgba(242,242,242,.6)'; g.stroke(); }
+      });
+      // the price tag
+      const py = Math.round(y(live.c)) + .5, up = live.c >= live.o;
+      g.strokeStyle = up ? 'rgba(0,199,253,.6)' : 'rgba(242,242,242,.5)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, py); g.lineTo(w - 60, py); g.stroke(); g.setLineDash([]);
+      g.fillStyle = up ? '#00C7FD' : '#F2F2F2'; g.fillRect(w - 58, py - 9, 58, 18);
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 10px "JetBrains Mono", ui-monospace, monospace';
+      g.fillText(live.c.toFixed(2), w - 29, py + 1);
+    }
+    function tick(t) {
+      const dt = Math.min(100, t - (last || t)); last = t;
+      // the live candle moves; every ~1.6s it closes and the chart slides one candle left
+      const k = live.c + (rnd() - 0.5 + drift * 0.08) * vol * 0.35, v = Math.round(k / TICK) * TICK;
+      if (rnd() < 0.35) { live.c = v; live.h = Math.max(live.h, v); live.l = Math.min(live.l, v); }
+      off += (dt / 1600) * STEP;
+      if (off >= STEP) { off -= STEP; bars.push(live); if (bars.length > 400) bars.splice(0, 200); px = live.c; live = next(); live.o = live.h = live.l = live.c = px; }
+      draw(); if (!document.hidden) requestAnimationFrame(tick); else { last = 0; running = false; }
+    }
+    let running = false; const go = () => { if (running || still) return; running = true; requestAnimationFrame(tick); };
+    draw(); go(); document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+  })();
   for (const b of document.querySelectorAll('[data-eye]')) b.addEventListener('click', () => {
     const i = $(b.dataset.eye), show = i.type === 'password';
     i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password');
@@ -289,13 +362,38 @@
     $('oldl').hidden = !!u.noPassword;
     $('pwh').textContent = u.noPassword ? 'Set a password' : 'Password';
     $('pwnote').textContent = u.noPassword ? 'You sign in here with Google. Set a password to sign in to the Market Bandit app.' : 'Changing it signs the app out on your computers: sign in again with the new one.';
-    // affiliate
+    // affiliate dashboard (MBC Cloud 1.2.23 sends the deal; an older one only the cut)
     const f = d.affiliate; $('aff').hidden = !f;
     if (f) {
+      const n = (v) => Number(v) || 0, num = (v) => n(v).toLocaleString('en-US');
+      $('affcode').textContent = f.code;
       $('afflink').textContent = f.link;
-      $('affpct').textContent = `${f.pct}% of what your sign-ups pay`;
+      $('affwait').textContent = f.waitlistLink || `${f.link}#waitlist`;
       const st = (label, v, hi) => el('div', { class: `stat${hi ? ' hi' : ''}` }, el('b', null, v), el('span', null, label));
-      $('affstats').replaceChildren(st('Clicks', String(f.clicks)), st('Sign-ups', String(f.signups)), st('Customers', String(f.customers)), st('Earned', money(f.earned)), st('Owed to you', money(f.owed), true), st('Your cut', `${f.pct}%`));
+      $('affstats').replaceChildren(st('Link clicks', num(f.clicks)), st('Waitlist joins', num(f.waitlist)), st('Accounts made', num(f.signups)),
+        st('Paying members', num(f.members != null ? f.members : f.customers), true), st('Earned', money(f.earned)), st('Owed to you', money(f.owed), true));
+      // the next payout
+      const pay = $('affpay'), N = n(f.unlockEvery), M = n(f.members);
+      const big = (t) => el('b', { class: 'big' }, t);
+      if (N > 0) {
+        const from = n(f.nextAt) - N, pct = Math.max(0, Math.min(100, ((M - from) / N) * 100));
+        pay.replaceChildren(el('h2', null, 'Next payout'), big(f.unlocked ? 'Unlocked' : `${num(f.toGo)} to go`),
+          el('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(N), 'aria-valuenow': String(Math.max(0, M - from)) }, el('i', { style: `width:${pct}%` })),
+          el('span', { class: 'small' }, `${num(M)} of ${num(f.nextAt)} paying members`), el('span', { class: 'small' }, f.unlocked ? (f.enough ? `${money(f.owed)} is ready to be paid.` : `Payouts are at least ${money(f.minPayout)}.`) : `Unlocks at ${num(f.nextAt)}: ${money(f.owed)} so far.`));
+      } else {
+        pay.replaceChildren(el('h2', null, 'Next payout'), big(money(f.owed)), el('span', { class: 'small' }, f.minPayout && !f.enough ? `Paid once it reaches ${money(f.minPayout)}.` : n(f.owed) > 0 ? 'Owed to you, paid in the next payout.' : 'Nothing owed yet. Share your links.'));
+      }
+      // the deal, in plain words
+      const parts = [`${n(f.pct)}% of every payment your members make`];
+      if (n(f.perMember)) parts[0] += `, plus ${money(f.perMember)} for each new paying member`;
+      parts[0] += n(f.months) ? `, for each member's first ${n(f.months)} month${n(f.months) === 1 ? '' : 's'}.` : ', for as long as they pay.';
+      if (N) parts.push(`Payouts unlock every ${num(N)} paying members.`);
+      if (n(f.minPayout)) parts.push(`The smallest payout is ${money(f.minPayout)}.`);
+      $('affdeal').textContent = parts.join(' ');
+      const tm = $('affterms'); tm.hidden = !f.terms; tm.textContent = f.terms || '';
+      const ul = $('affpaid'), list = Array.isArray(f.payouts) ? f.payouts : [];
+      ul.replaceChildren(...(list.length ? list.map((p) => el('li', null, el('b', null, money(p.amount)), el('span', null, `${day(p.at)} · ${num(p.members)} members`))) : [el('li', { class: 'none' }, 'No payouts yet.')]));
+      if (f.paidOut) ul.append(el('li', { class: 'tot' }, el('b', null, money(f.paidOut)), el('span', null, 'paid to you in all')));
     }
     $('wait').hidden = true; $('acct').hidden = false; $('out').hidden = false;
   }
@@ -312,7 +410,7 @@
     } else if (q.get('buy') && d.sales && !d.access.app) { history.replaceState(null, '', '/account/'); buy(null, $('app').querySelector('.msg')); }
     else if (q.get('canceled')) history.replaceState(null, '', '/account/');
     $('out').addEventListener('click', async () => { await MB.call('POST', '/v1/web/logout', {}); location.href = '/'; });
-    $('affcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('afflink').textContent); $('affcopy').textContent = 'Copied'; setTimeout(() => { $('affcopy').textContent = 'Copy link'; }, 1600); } catch {} });
+    document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText($(btn.dataset.copy).textContent); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1600); } catch {} }));
     $('pwf').addEventListener('submit', async (e) => {
       e.preventDefault();
       const m = $('pwmsg'), nw = $('new').value;

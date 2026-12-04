@@ -237,3 +237,62 @@ input[type=url]:focus,select:focus,textarea:focus{border-color:var(--ink);box-sh
 .sent h1{margin-bottom:10px}
 .sent p{color:var(--ink-2);max-width:42ch;margin:0 auto 20px}
 @media (max-width:900px){body[data-page=affiliates] header .mark{visibility:hidden}}
+
+/* ---- (4 Dec) the sign-in page: a smaller mark, the points as chips, a demo chart, a glow behind the card, the concepts running along the bottom */
+main.auth .pitch .brand{margin-bottom:18px}
+main.auth .pitch .brand img{width:min(330px,60vw)}
+main.auth .pitch p{margin-bottom:16px}
+main.auth .ticks{display:flex;flex-wrap:wrap;gap:6px}
+main.auth .ticks li{padding:8px 11px 8px 30px;font-size:13px}
+main.auth .ticks li:before{left:11px;top:12px;width:8px;height:4px}
+.demo{position:relative;margin-top:22px;max-width:560px;border:1px solid rgba(255,255,255,.2);background:rgba(7,7,7,.78);border-radius:4px;padding:12px 14px 10px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);animation:in .7s .12s cubic-bezier(.2,.8,.2,1) both}
+.demo:before,.demo:after{content:"";position:absolute;width:12px;height:12px;border:1px solid var(--cyan);pointer-events:none}
+.demo:before{left:-1px;top:-1px;border-right:0;border-bottom:0}.demo:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.demo .tb{display:flex;justify-content:space-between;font:600 9.5px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}
+.demo .tb span:first-child{color:var(--ink-2)}
+.demo .tb span:first-child:before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:var(--cyan);transform:rotate(45deg);box-shadow:0 0 10px var(--cyan);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.demo canvas{display:block;width:100%;height:210px}
+.dkey{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font:600 9px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.dkey i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.dkey .c{background:var(--cyan)}.dkey .w{background:#F2F2F2}.dkey .l{height:0;border-top:1px dashed rgba(255,255,255,.7);vertical-align:3px}.dkey .p{border-radius:50%;border:1px solid var(--cyan);background:rgba(0,199,253,.25)}
+@media (max-width:900px){.demo{display:none}}
+main.auth #authsheet{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(0,199,253,.06),0 0 120px -20px rgba(0,199,253,.28)}
+main.auth #authsheet .tb{position:relative;overflow:hidden}
+main.auth #authsheet .tb:after{content:"";position:absolute;left:-30%;bottom:-1px;width:30%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:scan 4.5s linear infinite}
+@keyframes scan{to{left:100%}}
+.marquee{position:relative;z-index:2;overflow:hidden;border-top:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.55);padding:11px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq{display:flex;align-items:center;gap:22px;width:max-content;animation:mq 60s linear infinite;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+.mq i{width:6px;height:6px;background:var(--cyan);transform:rotate(45deg);opacity:.8}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq,main.auth #authsheet .tb:after,.demo .tb span:first-child:before{animation:none}}
+
+/* ---- (4 Dec) the affiliate dashboard */
+.affhead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin:0 0 14px}
+@media (max-width:760px){.affhead{grid-template-columns:1fr}}
+.lk{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:10px}
+.lk .code{margin:0 0 8px}
+.lkn{font:600 9.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.affhead .note{margin-top:6px}
+.payout{border:1px solid rgba(0,199,253,.35);background:linear-gradient(180deg,rgba(0,199,253,.08),rgba(20,20,20,.5));padding:16px;display:flex;flex-direction:column;gap:8px}
+.payout h2{margin:0}
+.payout .big{font:800 30px/1.05 var(--f-display);font-stretch:115%;color:var(--cyan)}
+.payout .small{margin:0}
+.bar{height:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(0,199,253,.55),var(--cyan));box-shadow:0 0 12px var(--cyan);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.stats.six{grid-template-columns:repeat(6,1fr)}
+@media (max-width:900px){.stats.six{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.stats.six{grid-template-columns:repeat(2,1fr)}}
+.affdeal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:6px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+@media (max-width:760px){.affdeal{grid-template-columns:1fr}}
+.affdeal p{margin:0 0 12px;font-size:15px;color:var(--ink)}
+.terms{white-space:pre-wrap;font-size:13.5px;color:var(--ink-2);border-left:2px solid var(--cyan);padding:8px 12px;background:rgba(20,20,20,.55)}
+.paid{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.paid li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);background:rgba(20,20,20,.5)}
+.paid li b{font-weight:700}.paid li span{color:var(--ink-3)}
+.paid li.none{color:var(--ink-3)}
+.paid li.tot{border-color:rgba(0,199,253,.35)}.paid li.tot b{color:var(--cyan)}
+@media (min-width:901px){main.auth{padding-top:clamp(16px,4vh,48px)}main.auth .pitches{padding-top:0}main.auth .pitch .brand img{width:min(280px,50vw)}main.auth .pitch h2{margin-bottom:10px}main.auth .demo canvas{height:clamp(150px,22vh,210px)}}
+@media (max-width:900px){main.auth .ticks{display:none}}

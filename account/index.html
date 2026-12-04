@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/acct.css?v=7">
+<link rel="stylesheet" href="/acct.css?v=8">
 </head>
 <body data-page="account">
 <div class="scene" aria-hidden="true"><canvas id="stars"></canvas><div class="rings"></div><div class="floor"></div><div class="vignette"></div></div>
@@ -39,16 +39,28 @@
       </form>
     </section>
     <section class="sheet full" id="aff" hidden style="--d:.18s">
-      <div class="tb"><span>Affiliate</span><span><b id="affpct"></b></span></div>
-      <div class="code"><span id="afflink"></span><button class="btn" type="button" id="affcopy">Copy link</button></div>
-      <div class="stats" id="affstats"></div>
-      <p class="note">Anyone who opens your link and makes an account within 30 days counts for you. Earnings are paid out by NQCEL LLC.</p>
+      <div class="tb"><span>Affiliate dashboard</span><span id="affcode"></span></div>
+      <div class="affhead">
+        <div>
+          <h2>Your links</h2>
+          <div class="lk"><span class="lkn">Website</span><div class="code"><span id="afflink"></span><button class="btn" type="button" data-copy="afflink">Copy</button></div></div>
+          <div class="lk"><span class="lkn">Waitlist</span><div class="code"><span id="affwait"></span><button class="btn" type="button" data-copy="affwait">Copy</button></div></div>
+          <p class="note">Someone who joins the waitlist through your link is yours whenever they make an account. Someone who opens your link is yours if they make an account within 30 days.</p>
+        </div>
+        <div class="payout" id="affpay"></div>
+      </div>
+      <div class="stats six" id="affstats"></div>
+      <div class="affdeal">
+        <div><h2>Your deal</h2><p id="affdeal"></p><div class="terms" id="affterms" hidden></div></div>
+        <div><h2>Payouts</h2><ul class="paid" id="affpaid"></ul></div>
+      </div>
+      <p class="note">A member is a paying Market Bandit customer you brought. Payouts are made by NQCEL LLC, outside this site (PayPal or bank transfer).</p>
     </section>
   </div>
   <section class="sheet" id="wait"><p class="loading" id="waitmsg">Loading your account</p></section>
 </main>
 <footer><span>Market Bandit · NQCEL LLC</span><span><a href="/">nqcel.com</a> · <a href="/affiliates/">Affiliates</a> · <a href="/#legal">Terms &amp; privacy</a></span></footer>
-<script src="/mb.js?v=7"></script>
-<script src="/acct.js?v=7"></script>
+<script src="/mb.js?v=8"></script>
+<script src="/acct.js?v=8"></script>
 </body>
 </html>
